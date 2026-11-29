@@ -38,6 +38,14 @@ def validate_result(result, count):
         raise SystemExit('Native acceptance failed, skipped or did not execute every test')
 
 
+def version_from_output(output):
+    # Older terminal hosts used a bare version; current builds label the edition.
+    match = re.fullmatch(r'runyte ([^\s]+)(?: \(terminal edition\))?\s*', output)
+    if match is None or len(output) > 256:
+        raise SystemExit('RUNYTE_BIN does not identify a terminal host version')
+    return match[1]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host-version')
@@ -49,15 +57,15 @@ def main():
     if not binary.is_file() or not os.access(binary, os.X_OK):
         raise SystemExit('RUNYTE_BIN must name an executable host')
     result = subprocess.run([str(binary), '--version'], check=True, capture_output=True, text=True, timeout=10)
-    match = re.fullmatch(r'runyte ([^\s]+)\s*', result.stdout)
-    if match is None or len(result.stdout) > 256 or (args.host_version is not None and match[1] != args.host_version):
+    version = version_from_output(result.stdout)
+    if args.host_version is not None and version != args.host_version:
         raise SystemExit('RUNYTE_BIN does not match the declared acceptance host version')
     from ru_time.compatibility import RUNYTE_RANGE
     from vendor.application import ReleaseRange
-    if not ReleaseRange(RUNYTE_RANGE).contains(match[1]):
+    if not ReleaseRange(RUNYTE_RANGE).contains(version):
         raise SystemExit('RUNYTE_BIN lies outside the authored support range')
     os.environ['RUNYTE_BIN'] = str(binary)
-    print('Native acceptance against Runyte ' + match[1], flush=True)
+    print('Native acceptance against Runyte ' + version, flush=True)
     suite = unittest.defaultTestLoader.discover(str(ROOT / 'tests'), pattern='test_native.py')
     count = validate_suite(suite)
     result = unittest.TextTestRunner(verbosity=2).run(suite)

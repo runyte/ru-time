@@ -45,7 +45,7 @@ class CompatibilityTests(unittest.TestCase):
 
     def test_shipped_plugin_refuses_unsupported_host_releases_before_registration(self):
         hello = json.loads((ROOT / "tests/host_handshake.json").read_text())[0]
-        for host in ("0.3.6", "0.5.0", "1.0.0", "0.4.0-rc.1"):
+        for host in ("0.3.6", "0.6.0", "1.0.0", "0.4.0-rc.1", "0.5.0-rc.1"):
             with self.subTest(host=host), tempfile.TemporaryDirectory() as directory:
                 database = Path(directory) / "tasks.sqlite3"
                 result = subprocess.run([sys.executable, str(ROOT / "time_plugin.py"), "--database", str(database)],
@@ -57,6 +57,11 @@ class CompatibilityTests(unittest.TestCase):
                 self.assertFalse(database.exists())
 
     def test_generated_configuration_matches_actual_registration(self):
+        for host in ('0.4.0', '0.5.0', '0.5.99'):
+            with self.subTest(host=host):
+                self.assert_registration(host)
+
+    def assert_registration(self, host):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             database = root / "tasks.sqlite3"
@@ -73,7 +78,7 @@ class CompatibilityTests(unittest.TestCase):
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
             try:
                 hello, registered = json.loads((ROOT / "tests/host_handshake.json").read_text())
-                child.stdin.write((json.dumps(hello) + "\n").encode())
+                child.stdin.write((json.dumps({**hello, "host_version": host}) + "\n").encode())
                 child.stdin.flush()
                 registration = JsonLineReader(child.stdout).receive(timeout=5)
                 self.assertEqual(registration["type"], "register")
