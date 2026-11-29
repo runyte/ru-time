@@ -15,8 +15,10 @@ Source: https://github.com/runyte/runyte/tree/3fa28b0bf6bb418027265413745080505d
 | `tests/ranges.json` | `compatibility/ranges.json` | `9b356c1d681e0220f90be0f07a88460786c50a2d8f79c911849398ee74f997ff` |
 
 This SDK source predates the 0.4 host line. The native host inventory in
-`tests/runyte-hosts.json` records the 0.4.0 candidate construction separately;
-it is independent of SDK provenance and is not a published release.
+`tests/runyte-hosts.json` records the 0.4.0 floor and 0.5.0 newest candidate constructions separately.
+Both use immutable source pins and verified construction versions/modes; they
+are independent of SDK provenance. Candidate acceptance is not published-release
+acceptance: the exact release must pass its own gate.
 Source pins must be pushed and independently fetchable before CI/release acceptance.
 
 License: MPL-2.0, retained in the client header and this repository's LICENSE.

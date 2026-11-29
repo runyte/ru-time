@@ -45,9 +45,6 @@ def load(path=None):
             raise ValueError('Acceptance host lies outside the authored support range')
         if host['mode'] not in ('exact', 'bootstrap-candidate'):
             raise ValueError('Invalid host construction mode')
-        if host['mode'] == 'bootstrap-candidate' and (
-                len(hosts) != 1 or ReleaseRange('=' + host['host_version'].split('+', 1)[0]).first != support.first):
-            raise ValueError('Only the supported floor may use bootstrap construction')
         if not isinstance(host['roles'], list) or not host['roles'] or any(role not in ('oldest', 'newest') for role in host['roles']):
             raise ValueError('Invalid host acceptance roles')
         roles += host['roles']
@@ -59,8 +56,12 @@ def load(path=None):
     # convenient pin. The SDK ordinal excludes prereleases from ordinary ranges.
     if ReleaseRange('=' + oldest['host_version'].split('+', 1)[0]).first != support.first:
         raise ValueError('Oldest native host must equal the authored support floor')
-    if ReleaseRange('=' + newest['host_version'].split('+', 1)[0]).first < ReleaseRange('=' + oldest['host_version'].split('+', 1)[0]).first:
-        raise ValueError('Newest native host predates the supported floor')
+    # Distinct pins must advance the tested version; build metadata does not.
+    if newest is not oldest and ReleaseRange('=' + newest['host_version'].split('+', 1)[0]).first <= support.first:
+        raise ValueError('Newest native host must advance beyond the supported floor')
+    # Bootstrap construction is allowed for the pinned floor and the pinned
+    # newest endpoint, never an unlabelled/intermediate host. Role uniqueness,
+    # floor equality and strict version advancement above remain mandatory.
     return hosts
 
 

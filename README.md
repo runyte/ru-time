@@ -19,7 +19,7 @@ review. Task order stays stable when status or elapsed time changes.
 
 ## Install
 
-Use Runyte **>=0.4.0, <0.5.0** with the stable `runyte-1` application
+Use Runyte **>=0.4.0, <0.6.0** with the stable `runyte-1` application
 protocol. Runyte 0.4 changes editor launch modes; this plugin initializes its
 test workspace separately and starts the editor with `--ide` or `--mux`.
 Regenerate plugin configuration and restart any existing persistent host when
@@ -45,7 +45,7 @@ plugins:
   - id: time
     enabled: true
     api: runyte-1
-    runyte: ">=0.4.0, <0.5.0"
+    runyte: ">=0.4.0, <0.6.0"
     executable: /absolute/path/to/python3
     args:
       - /absolute/path/to/ru-time/time_plugin.py
@@ -247,8 +247,10 @@ RU_TIME_VALIDATE_SCHEMA=1 python3 -m unittest discover -s tests -p test_wire.py 
 CI runs the standard-library suite on Linux and macOS with Python 3.10 and 3.14.
 Required native CI builds immutable host revisions from
 [tests/runyte-hosts.json](tests/runyte-hosts.json), covering the oldest supported
-host and newest retained compatible release on both platforms. The 0.4.0 floor
-is an explicit candidate until release, not a published release. Native tests
+host and newest retained compatible endpoint on both platforms. The retained
+0.4.0 floor and 0.5.0 newest endpoint are explicit candidates built from immutable
+source pins. Candidate acceptance proves these source constructions, not a
+published release; exact-release acceptance remains a separate release gate. Native tests
 must execute; an unavailable binary or missing test is a failure. Runyte's
 required compatibility lane retains an immutable ru-time revision and client;
 its moving-head lane is advisory. Runyte owns new-host regressions against that

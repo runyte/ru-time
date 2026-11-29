@@ -78,10 +78,26 @@ class HostInventoryTests(unittest.TestCase):
             value['hosts'][0].update(updates)
             with self.subTest(updates=updates), self.assertRaises(ValueError):
                 self.load(value)
+
+    def test_two_pinned_candidates_keep_floor_and_newest_acceptance(self):
         value = copy.deepcopy(self.base)
         value['hosts'][0]['roles'] = ['oldest']
-        value['hosts'].append({'revision': self.second, 'host_version': '0.4.1', 'mode': 'exact', 'roles': ['newest']})
-        with self.assertRaisesRegex(ValueError, 'bootstrap'):
+        value['hosts'].append({'revision': self.second, 'host_version': '0.5.0',
+                               'mode': 'bootstrap-candidate', 'roles': ['newest']})
+        rows = check_hosts.matrix(self.load(value))['include']
+        self.assertEqual([(row['host_version'], row['python']) for row in rows],
+                         [('0.4.0', '3.10'), ('0.4.0', '3.14'), ('0.5.0', '3.14')])
+        for updates in ({'revision': 'main'}, {'revision': self.first},
+                        {'host_version': '0.4.0'}, {'host_version': '0.4.0+build.2'},
+                        {'host_version': '0.3.99'}, {'host_version': '0.6.0'},
+                        {'host_version': '0.5.0-rc.1'}, {'roles': ['oldest']},
+                        {'roles': []}, {'mode': 'runtime-override'}):
+            rejected = copy.deepcopy(value)
+            rejected['hosts'][1].update(updates)
+            with self.subTest(updates=updates), self.assertRaises(ValueError):
+                self.load(rejected)
+        value['hosts'][0]['host_version'] = '0.4.1'
+        with self.assertRaisesRegex(ValueError, 'support floor'):
             self.load(value)
 
     def test_duplicate_json_keys_and_oversized_inventory_fail(self):
@@ -108,6 +124,14 @@ class HostInventoryTests(unittest.TestCase):
 
 
 class NativeGateTests(unittest.TestCase):
+    def test_native_version_accepts_old_and_labelled_terminal_hosts_only(self):
+        for output in ('runyte 0.4.0\n', 'runyte 0.5.0 (terminal edition)\n'):
+            self.assertEqual(require_native.version_from_output(output), output.split()[1])
+        for output in ('runyte 0.5.0 (desktop edition)', 'other 0.5.0',
+                       'runyte 0.5.0 extra', 'runyte 0.5.0\nextra', 'x' * 257):
+            with self.subTest(output=output), self.assertRaises(SystemExit):
+                require_native.version_from_output(output)
+
     def suite(self, identifiers=None, *, skipped=False):
         # Synthetic in-memory tests exercise the runner without spawning a host.
         class Case(unittest.TestCase):
