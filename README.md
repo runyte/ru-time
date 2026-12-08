@@ -248,10 +248,9 @@ CI runs the standard-library suite on Linux and macOS with Python 3.10 and 3.14.
 Required native CI builds immutable host revisions from
 [tests/runyte-hosts.json](tests/runyte-hosts.json), covering the oldest supported
 host and newest retained compatible endpoint on both platforms. The retained
-0.4.0 floor and 0.5.0 newest endpoint are explicit candidates built from immutable
-source pins. Candidate acceptance proves these source constructions, not a
-published release; exact-release acceptance remains a separate release gate. Native tests
-must execute; an unavailable binary or missing test is a failure. Runyte's
+0.4.0 floor is an explicit candidate built from an immutable source pin; its
+acceptance proves that source construction, not a published release. The newest
+endpoint is the exact 0.5.0 release commit. Native tests must execute; an unavailable binary or missing test is a failure. Runyte's
 required compatibility lane retains an immutable ru-time revision and client;
 its moving-head lane is advisory. Runyte owns new-host regressions against that
 baseline; ru-time owns plugin changes and inaccurate minimum-host declarations.
