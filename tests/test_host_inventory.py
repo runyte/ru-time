@@ -82,15 +82,15 @@ class HostInventoryTests(unittest.TestCase):
     def test_two_pinned_candidates_keep_floor_and_newest_acceptance(self):
         value = copy.deepcopy(self.base)
         value['hosts'][0]['roles'] = ['oldest']
-        value['hosts'].append({'revision': self.second, 'host_version': '0.5.0',
+        value['hosts'].append({'revision': self.second, 'host_version': '0.6.0',
                                'mode': 'bootstrap-candidate', 'roles': ['newest']})
         rows = check_hosts.matrix(self.load(value))['include']
         self.assertEqual([(row['host_version'], row['python']) for row in rows],
-                         [('0.4.0', '3.10'), ('0.4.0', '3.14'), ('0.5.0', '3.14')])
+                         [('0.4.0', '3.10'), ('0.4.0', '3.14'), ('0.6.0', '3.14')])
         for updates in ({'revision': 'main'}, {'revision': self.first},
                         {'host_version': '0.4.0'}, {'host_version': '0.4.0+build.2'},
-                        {'host_version': '0.3.99'}, {'host_version': '0.6.0'},
-                        {'host_version': '0.5.0-rc.1'}, {'roles': ['oldest']},
+                        {'host_version': '0.3.99'}, {'host_version': '0.7.0'},
+                        {'host_version': '0.6.0-rc.1'}, {'roles': ['oldest']},
                         {'roles': []}, {'mode': 'runtime-override'}):
             rejected = copy.deepcopy(value)
             rejected['hosts'][1].update(updates)

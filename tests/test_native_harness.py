@@ -34,6 +34,21 @@ class NativeHarnessTests(unittest.TestCase):
             os.close(slave)
         return editor
 
+    def test_editor_paths_are_fixture_owned_even_with_parent_overrides(self):
+        with patch.dict(os.environ, {'RUNYTE_TEST_STATE_HOME': '/parent-state',
+                                     'RUNYTE_TEST_ACCOUNT_HOME': '/parent-account',
+                                     'RUNYTE_TEST_LOCAL_APP_DATA': '/parent-local',
+                                     'RUNYTE_PARENT_TRACE': 'parent-value'}):
+            editor = NativeEditor(self)
+        self.addCleanup(editor.__exit__, None)
+        self.assertNotIn('RUNYTE_PARENT_TRACE', editor.environment)
+        for name in ('HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME',
+                     'XDG_STATE_HOME', 'XDG_RUNTIME_DIR', 'RUNYTE_TEST_STATE_HOME',
+                     'RUNYTE_TEST_ACCOUNT_HOME', 'RUNYTE_TEST_LOCAL_APP_DATA'):
+            self.assertTrue(editor.environment[name].startswith(str(editor.root) + '/'), name)
+        self.assertEqual(editor.environment['RUNYTE_TEST_STATE_HOME'], editor.environment['XDG_STATE_HOME'])
+        self.assertEqual(editor.environment['RUNYTE_TEST_ACCOUNT_HOME'], editor.environment['HOME'])
+
     def test_exit_drains_output_larger_than_the_terminal_buffer_and_keeps_status(self):
         editor = self.editor(WRITER)
         self.assertEqual(editor.wait_for_exit(), 7)
