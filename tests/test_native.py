@@ -120,6 +120,11 @@ class NativeEditor:
                                ("XDG_CONFIG_HOME", "config"), ("XDG_RUNTIME_DIR", "runtime"),
                                ("XDG_STATE_HOME", "state")]:
             self.environment[variable] = str(self.root / name)
+        self.environment.update(
+            RUNYTE_TEST_STATE_HOME=str(self.root / "state"),
+            RUNYTE_TEST_ACCOUNT_HOME=str(self.root / "home"),
+            RUNYTE_TEST_LOCAL_APP_DATA=str(self.root / "local-app-data"),
+        )
         (self.root / "home").mkdir()
         self.output = bytearray()
         self.child = self.master = self.screen = None

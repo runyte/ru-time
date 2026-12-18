@@ -10,9 +10,9 @@
       ]
     },
     {
-      "revision": "f858457f7b5ce45a6f9db81edee49f66475c3340",
-      "host_version": "0.5.0",
-      "mode": "exact",
+      "revision": "d9a00db3e515c5766166837abdf838447f16b120",
+      "host_version": "0.6.0",
+      "mode": "bootstrap-candidate",
       "roles": [
         "newest"
       ]

@@ -19,11 +19,14 @@ review. Task order stays stable when status or elapsed time changes.
 
 ## Install
 
-Use Runyte **>=0.4.0, <0.6.0** with the stable `runyte-1` application
+Use Runyte **>=0.4.0, <0.7.0** with the stable `runyte-1` application
 protocol. Runyte 0.4 changes editor launch modes; this plugin initializes its
 test workspace separately and starts the editor with `--ide` or `--mux`.
 Regenerate plugin configuration and restart any existing persistent host when
 upgrading from the 0.3 line.
+
+When upgrading to Runyte 0.6, regenerate the plugin configuration so its
+`runyte` range admits 0.6, and restart the persistent host as described below.
 
 The supported range is authored in `ru_time/compatibility.py`. The separately
 recorded SDK source revision in [VENDOR.md](VENDOR.md) identifies the vendored
@@ -45,7 +48,7 @@ plugins:
   - id: time
     enabled: true
     api: runyte-1
-    runyte: ">=0.4.0, <0.6.0"
+    runyte: ">=0.4.0, <0.7.0"
     executable: /absolute/path/to/python3
     args:
       - /absolute/path/to/ru-time/time_plugin.py
@@ -250,7 +253,11 @@ Required native CI builds immutable host revisions from
 host and newest retained compatible endpoint on both platforms. The retained
 0.4.0 floor is an explicit candidate built from an immutable source pin; its
 acceptance proves that source construction, not a published release. The newest
-endpoint is the exact 0.5.0 release commit. Native tests must execute; an unavailable binary or missing test is a failure. Runyte's
+endpoint is a 0.6.0 candidate built from the immutable Runyte source pin
+`d9a00db3e515c5766166837abdf838447f16b120`. This is candidate acceptance; after
+0.6.0 is published, re-pin the newest endpoint to its exact release commit.
+Native tests must execute; an unavailable binary or missing test is a failure.
+Runyte's
 required compatibility lane retains an immutable ru-time revision and client;
 its moving-head lane is advisory. Runyte owns new-host regressions against that
 baseline; ru-time owns plugin changes and inaccurate minimum-host declarations.
