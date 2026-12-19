@@ -253,9 +253,8 @@ Required native CI builds immutable host revisions from
 host and newest retained compatible endpoint on both platforms. The retained
 0.4.0 floor is an explicit candidate built from an immutable source pin; its
 acceptance proves that source construction, not a published release. The newest
-endpoint is a 0.6.0 candidate built from the immutable Runyte source pin
-`d9a00db3e515c5766166837abdf838447f16b120`. This is candidate acceptance; after
-0.6.0 is published, re-pin the newest endpoint to its exact release commit.
+endpoint is the exact 0.6.0 release commit,
+`6ee3fa0751576d7961af85b709551202b6e07e0d`, tagged `v0.6.0`.
 Native tests must execute; an unavailable binary or missing test is a failure.
 Runyte's
 required compatibility lane retains an immutable ru-time revision and client;
