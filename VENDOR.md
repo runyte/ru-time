@@ -16,11 +16,10 @@ Source: https://github.com/runyte/runyte/tree/3fa28b0bf6bb418027265413745080505d
 
 This SDK source predates the 0.4 host line. The native host inventory in
 `tests/runyte-hosts.json` records the 0.4.0 floor, a candidate construction, and
-the newest host, a 0.6.0 candidate from immutable source
-`d9a00db3e515c5766166837abdf838447f16b120`, separately. Both use immutable
+the newest host, the exact 0.6.0 release commit
+`6ee3fa0751576d7961af85b709551202b6e07e0d`, separately. Both use immutable
 source pins and verified construction versions/modes; they are independent of
 SDK provenance. Candidate acceptance is not published-release acceptance.
-After publication, re-pin the newest host to the exact 0.6.0 release commit and rerun native acceptance.
 Source pins must be pushed and independently fetchable before CI/release acceptance.
 
 License: MPL-2.0, retained in the client header and this repository's LICENSE.
